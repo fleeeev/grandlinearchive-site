@@ -1,0 +1,285 @@
+// Grand Line Archive static site builder.
+// Run:  node build.js      -> writes the whole site into ./dist
+// To move to your own domain later, change SITE below and rebuild.
+const SITE = "https://grandlinearchive.com";
+
+const fs = require("fs");
+const path = require("path");
+const G = require("./src/data.js");
+const { T, SAGAS, CH, FR, BT, GCOL, TCOL } = G;
+
+const LANGS = ["en", "ms", "id"];
+const LABEL = { en: "EN", ms: "BM", id: "ID" };
+const HREFLANG = { en: "en", ms: "ms", id: "id" };
+const OUT = path.join(__dirname, "dist");
+
+// Strings used only on the generated detail pages
+const D = {
+  en: {
+    homeTitle: "Grand Line Archive: One Piece map, bounties and Devil Fruits",
+    homeDesc: "Interactive One Piece world map, bounty board, character and Devil Fruit database with a spoiler filter. In English, Malay and Indonesian.",
+    chTitle: n => `${n}: bounty, Devil Fruit and profile`,
+    frTitle: n => `${n}: type, user and powers`,
+    back: "Back to the archive", firstSeen: "First appears", fruit: "Devil Fruit", noFruit: "No Devil Fruit",
+    type: "Type", bountyHist: "Bounty history", related: "More in this group", users: "Linked character",
+    later: "Later revealed", guardBtn: "Show anyway", allChars: "All characters", allFruits: "All Devil Fruits",
+    pick: "Choose your language", afterSaga: "after"
+  },
+  ms: {
+    homeTitle: "Grand Line Archive: peta One Piece, bounty dan Buah Iblis",
+    homeDesc: "Peta dunia One Piece interaktif, papan bounty, pangkalan data watak dan Buah Iblis dengan tapisan spoiler. Dalam BM, English dan Bahasa Indonesia.",
+    chTitle: n => `${n}: bounty, Buah Iblis dan profil`,
+    frTitle: n => `${n}: jenis, pengguna dan kuasa`,
+    back: "Kembali ke arkib", firstSeen: "Mula muncul", fruit: "Buah Iblis", noFruit: "Tiada Buah Iblis",
+    type: "Jenis", bountyHist: "Sejarah bounty", related: "Lain dalam kumpulan ni", users: "Watak berkaitan",
+    later: "Didedahkan kemudian", guardBtn: "Tunjuk juga", allChars: "Semua watak", allFruits: "Semua Buah Iblis",
+    pick: "Pilih bahasa", afterSaga: "selepas"
+  },
+  id: {
+    homeTitle: "Grand Line Archive: peta One Piece, bounty, dan Buah Iblis",
+    homeDesc: "Peta dunia One Piece interaktif, papan bounty, database karakter dan Buah Iblis dengan filter spoiler. Dalam Bahasa Indonesia, Melayu, dan Inggris.",
+    chTitle: n => `${n}: bounty, Buah Iblis, dan profil`,
+    frTitle: n => `${n}: tipe, pengguna, dan kekuatan`,
+    back: "Kembali ke arsip", firstSeen: "Pertama muncul", fruit: "Buah Iblis", noFruit: "Tanpa Buah Iblis",
+    type: "Tipe", bountyHist: "Riwayat bounty", related: "Lainnya di grup ini", users: "Karakter terkait",
+    later: "Terungkap kemudian", guardBtn: "Tampilkan saja", allChars: "Semua karakter", allFruits: "Semua Buah Iblis",
+    pick: "Pilih bahasa", afterSaga: "setelah"
+  }
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sagaName = (lang, i) => T[lang].sagaFmt(SAGAS[i - 1].n[lang]);
+const UN = (u, lang) => (typeof u === "string" ? u : u[lang]);
+const fmt = v => "฿" + Math.round(v).toLocaleString("en-US");
+const write = (rel, html) => {
+  const f = path.join(OUT, rel);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, html);
+};
+
+// ---------- pieces taken from the home template ----------
+const home = fs.readFileSync(path.join(__dirname, "src/home.html"), "utf8")
+  .replace(/<meta name="claude:search"[^>]*>\n?/, "");
+const styles = [...home.matchAll(/<style>[\s\S]*?<\/style>/g)].map(m => m[0]);
+const baseCss = styles[0] + "\n" + styles.find(s => s.includes(".top{")) + "\n" + styles.find(s => s.includes("footer{"));
+const headerTpl = home.match(/<header class="top">[\s\S]*?<\/header>/)[0];
+const footerTpl = home.match(/<footer[\s\S]*?<\/footer>/)[0];
+const fontLinks = home.match(/<link rel="preconnect"[\s\S]*?display=swap" rel="stylesheet">/)[0];
+
+// Language links for a page that exists at /<lang>/<rest>
+const langLinks = (cur, rest) =>
+  LANGS.map(l => `      <a href="/${l}/${rest}" hreflang="${HREFLANG[l]}" ${l === cur ? 'aria-current="page"' : ""}>${LABEL[l]}</a>`).join("\n");
+
+const headTags = (lang, rest) => {
+  const alts = LANGS.map(l => `<link rel="alternate" hreflang="${HREFLANG[l]}" href="${SITE}/${l}/${rest}">`).join("\n");
+  return `<link rel="canonical" href="${SITE}/${lang}/${rest}">
+${alts}
+<link rel="alternate" hreflang="x-default" href="${SITE}/en/${rest}">
+<meta property="og:site_name" content="Grand Line Archive">
+<meta property="og:url" content="${SITE}/${lang}/${rest}">
+<meta property="og:type" content="website">`;
+};
+
+// Pre-fill every data-t element with the right language so search engines see real text
+const fillText = (html, lang) =>
+  html.replace(/(<([a-z0-9]+)[^>]*\sdata-t="([A-Za-z]+)"[^>]*>)([^<]*)(<\/\2>)/g, (all, open, tag, key, txt, close) => {
+    const v = T[lang][key];
+    return typeof v === "string" ? open + esc(v) + close : all;
+  });
+
+const header = (lang, rest) =>
+  fillText(headerTpl, lang)
+    .replace(/href="#/g, `href="/${lang}/#`)
+    .replace("{{LANG_LINKS}}", langLinks(lang, rest))
+    .replace("{{LANG}}", lang)
+    .replace(">Hide spoilers<", ">" + esc(T[lang].shield) + "<");
+
+// Small script for detail pages: spoiler switch + hiding anything past the reader's progress
+const guardJs = `<script>
+{
+const S={get(k,d){try{const v=localStorage.getItem("gla-"+k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem("gla-"+k,v)}catch(e){}}};
+S.set("lang",document.documentElement.lang);
+let prog=+S.get("prog","11");if(!(prog>=1&&prog<=11))prog=11;
+let shield=S.get("shield","1")==="1";
+const sw=document.getElementById("shield");
+function apply(){
+  const P=shield?prog:11;
+  sw.setAttribute("aria-pressed",shield);
+  document.querySelectorAll("[data-s]").forEach(e=>{if(e.dataset.open)return;e.classList.toggle("locked",+e.dataset.s>P)});
+}
+sw.addEventListener("click",()=>{shield=!shield;S.set("shield",shield?"1":"0");apply()});
+document.addEventListener("click",e=>{const b=e.target.closest(".reveal");if(!b)return;const box=b.closest("[data-s]");box.dataset.open="1";box.classList.remove("locked")});
+apply();
+}
+</script>`;
+
+const detailCss = `<style>
+main.band{max-width:900px;margin:0 auto}
+.crumb{font-size:14px;margin-bottom:18px}
+.crumb a{color:var(--mute)}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.av{flex:none;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-family:"Alfa Slab One",Georgia,serif;font-size:30px;color:#fff}
+h1{font-size:clamp(32px,5vw,48px)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:14px;font-weight:800;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--sea) 14%,transparent);color:var(--ink);text-decoration:none}
+a.tag:hover{text-decoration:underline}
+.tag.red{background:color-mix(in srgb,var(--red) 18%,transparent)}
+.lead{font-size:19px;max-width:65ch;margin:0 0 28px}
+h2{font-size:26px;margin:34px 0 14px}
+.hist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.hist li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.hist b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hist span{color:var(--mute)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.box h3{font-size:20px;margin-bottom:6px}
+.box p{margin:6px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;background:var(--card)}
+.links a:hover{border-color:var(--sea)}
+[data-s]{position:relative}
+.reveal{display:none}
+.locked>*:not(.reveal){filter:blur(9px);user-select:none;pointer-events:none}
+.locked>.reveal{display:flex;position:absolute;inset:0;z-index:2;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:10px;padding:12px}
+.reveal button{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--sun);color:#0b1d2b;font-weight:800;font:inherit;font-weight:800;cursor:pointer}
+.reveal strong{background:var(--bg);padding:4px 10px;border-radius:8px}
+a.locked{display:none}
+.hist .locked>.reveal{flex-direction:row;justify-content:flex-end}
+.hist .reveal strong{display:none}
+</style>`;
+
+const reveal = (lang, s) =>
+  `<div class="reveal"><strong>${esc(T[lang].hidT)} · ${esc(sagaName(lang, s))}</strong><button type="button">${esc(D[lang].guardBtn)}</button></div>`;
+
+const page = (lang, rest, title, desc, body) => `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} | Grand Line Archive</title>
+<meta name="description" content="${esc(desc)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+${headTags(lang, rest)}
+${fontLinks}
+${baseCss}
+${detailCss}
+</head>
+<body>
+${header(lang, rest)}
+<main class="band">
+${body}
+</main>
+${fillText(footerTpl, lang)}
+${guardJs}
+</body>
+</html>
+`;
+
+const initials = n => n.replace(/^Dr\. /, "").split(/[ .]+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("");
+const urls = []; // [restPath] for the sitemap
+
+// ---------- character pages ----------
+for (const c of CH) {
+  const rest = `characters/${c.k}/`;
+  urls.push(rest);
+  for (const lang of LANGS) {
+    const L = T[lang], d = D[lang];
+    const f = FR.find(x => x.k === c.f);
+    const b = BT.find(x => x.n === c.n);
+    const fruitTag = f
+      ? `<a class="tag red" href="/${lang}/devil-fruits/${f.k}/" data-s="${f.s}">${esc(f.n)}</a>` +
+        (f.alt || []).filter(a => a.n).map(a => `<a class="tag red" href="/${lang}/devil-fruits/${f.k}/" data-s="${a.s}">${esc(a.n)}</a>`).join("")
+      : `<span class="tag">${esc(d.noFruit)}</span>`;
+    const hist = b
+      ? `<h2>${esc(d.bountyHist)}</h2><ul class="hist">${b.h.map(([s, v]) => `<li data-s="${s}"><b>${fmt(v)}</b><span>${esc(d.afterSaga)} ${esc(sagaName(lang, s))}</span>${reveal(lang, s)}</li>`).join("")}</ul>`
+      : "";
+    const rel = CH.filter(x => x.g === c.g && x.k !== c.k);
+    const body = `<div class="crumb"><a href="/${lang}/#database">${esc(d.back)}</a></div>
+<div data-s="${c.s}">
+<div class="hero"><div class="av" style="background:${GCOL[c.g]}">${esc(initials(c.n))}</div>
+<div><h1>${esc(c.n)}</h1><div class="tags"><span class="tag">${esc(L.groups[c.g])}</span><span class="tag">${esc(d.firstSeen)}: ${esc(sagaName(lang, c.s))}</span>${fruitTag}</div></div></div>
+<p class="lead">${esc(c.d[lang])}</p>
+${hist}
+${reveal(lang, c.s)}
+</div>
+<h2>${esc(d.related)}</h2>
+<div class="links">${rel.map(x => `<a href="/${lang}/characters/${x.k}/" data-s="${x.s}">${esc(x.n)}</a>`).join("")}</div>`;
+    write(`${lang}/${rest}index.html`, page(lang, rest, d.chTitle(c.n), c.d[lang], body));
+  }
+}
+
+// ---------- Devil Fruit pages ----------
+for (const f of FR) {
+  const rest = `devil-fruits/${f.k}/`;
+  urls.push(rest);
+  for (const lang of LANGS) {
+    const L = T[lang], d = D[lang];
+    const users = CH.filter(x => x.f === f.k);
+    const alts = (f.alt || []).map(a => `<div class="box" data-s="${a.s}"><h3>${esc(d.later)}${a.n ? ": " + esc(a.n) : ""}</h3>${a.t ? `<div class="tags"><span class="tag" style="background:${TCOL[a.t]};color:#fff">${esc(a.t)}</span></div>` : ""}${a.u ? `<p>${esc(L.user)}: ${esc(UN(a.u, lang))}</p>` : ""}${a.d ? `<p>${esc(a.d[lang])}</p>` : ""}${reveal(lang, a.s)}</div>`).join("");
+    const body = `<div class="crumb"><a href="/${lang}/#database">${esc(d.back)}</a></div>
+<div data-s="${f.s}">
+<div class="hero"><div class="av" style="background:${TCOL[f.t]}">${esc(f.t[0])}</div>
+<div><h1>${esc(f.n)}</h1><div class="tags"><span class="tag">${esc(d.type)}: ${esc(f.t)}</span><span class="tag red">${esc(L.user)}: ${esc(UN(f.u, lang))}</span><span class="tag">${esc(d.firstSeen)}: ${esc(sagaName(lang, f.s))}</span></div></div></div>
+<p class="lead">${esc(f.d[lang])}</p>
+${alts}
+${users.length ? `<h2>${esc(d.users)}</h2><div class="links">${users.map(x => `<a href="/${lang}/characters/${x.k}/">${esc(x.n)}</a>`).join("")}</div>` : ""}
+${reveal(lang, f.s)}
+</div>
+<h2>${esc(d.allFruits)}</h2>
+<div class="links">${FR.filter(x => x.k !== f.k).map(x => `<a href="/${lang}/devil-fruits/${x.k}/" data-s="${x.s}">${esc(x.n)}</a>`).join("")}</div>`;
+    write(`${lang}/${rest}index.html`, page(lang, rest, d.frTitle(f.n), f.d[lang], body));
+  }
+}
+
+// ---------- language home pages ----------
+urls.unshift("");
+for (const lang of LANGS) {
+  const d = D[lang];
+  const html = fillText(home, lang)
+    .replace(/\{\{LANG\}\}/g, lang)
+    .replace("{{TITLE}}", esc(d.homeTitle))
+    .replace("{{DESC}}", esc(d.homeDesc))
+    .replace("{{HEAD}}", headTags(lang, ""))
+    .replace("{{LANG_LINKS}}", langLinks(lang, ""))
+    .replace(">Hide spoilers<", ">" + esc(T[lang].shield) + "<");
+  write(`${lang}/index.html`, html);
+}
+
+// ---------- root: send visitors to their language ----------
+write("index.html", `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand Line Archive</title>
+<meta name="description" content="${esc(D.en.homeDesc)}">
+${LANGS.map(l => `<link rel="alternate" hreflang="${HREFLANG[l]}" href="${SITE}/${l}/">`).join("\n")}
+<link rel="alternate" hreflang="x-default" href="${SITE}/en/">
+<script>
+{let l="";try{l=localStorage.getItem("gla-lang")||""}catch(e){}
+if(!/^(en|ms|id)$/.test(l)){const n=(navigator.language||"en").toLowerCase();l=n.startsWith("ms")?"ms":(n.startsWith("id")||n.startsWith("in"))?"id":"en"}
+location.replace("/"+l+"/")}
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d4a75;color:#fff;font:18px system-ui,sans-serif}a{color:#ffc933;margin:0 12px;font-weight:800}</style>
+</head>
+<body><p>Grand Line Archive: <a href="/en/">English</a><a href="/ms/">Bahasa Melayu</a><a href="/id/">Bahasa Indonesia</a></p></body>
+</html>
+`);
+
+// ---------- assets, sitemap, robots, 404 ----------
+fs.mkdirSync(path.join(OUT, "assets"), { recursive: true });
+fs.copyFileSync(path.join(__dirname, "src/data.js"), path.join(OUT, "assets/data.js"));
+fs.copyFileSync(path.join(__dirname, "src/app.js"), path.join(OUT, "assets/app.js"));
+
+const today = new Date();
+const lastmod = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.flatMap(rest => LANGS.map(lang => `<url><loc>${SITE}/${lang}/${rest}</loc><lastmod>${lastmod}</lastmod>${LANGS.map(l => `<xhtml:link rel="alternate" hreflang="${HREFLANG[l]}" href="${SITE}/${l}/${rest}"/>`).join("")}<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/en/${rest}"/></url>`)).join("\n")}
+</urlset>
+`);
+write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+write("404.html", `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lost at sea | Grand Line Archive</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d4a75;color:#fff;font:18px system-ui,sans-serif;text-align:center}a{color:#ffc933;font-weight:800}</style></head><body><div><h1>404: lost on the Grand Line</h1><p><a href="/">Back to the archive</a></p></div></body></html>`);
+
+const count = urls.length * LANGS.length + 1;
+console.log(`Built ${count} pages into dist/ for ${SITE}`);

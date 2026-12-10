@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+{{HEAD}}
+<meta name="claude:search" content="A trilingual One Piece fan archive website in English, Malay and Indonesian. Visitors explore an interactive schematic map of the Grand Line and East Blue, tap islands to read short descriptions, and set a spoiler filter by saga. It also has a searchable character and Devil Fruit database, a ranked bounty board, a spoiler on/off switch, lists every saga and arc in order, and has a community section. Similar to a fan wiki or interactive world atlas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: a fan site with adventure energy, still easy to read
+   IDEA   a sailor's sea chart of the One Piece world, sea blue with the Red Line cutting through
+   PICTURE the interactive schematic world map with the Straw Hat route, island panel beside it
+   COLOUR deep ocean blue dominant, Red Line red support, sun yellow accent for route and selection
+   TYPE   Alfa Slab One display + Nunito Sans text
+   LAYOUT laptop: title row, then map 2/3 + island panel 1/3; phone: title, map (scrolls sideways), panel */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07141f);--ink:light-dark(#0b1d2b,#e8f1f7);--mute:light-dark(#4a6072,#9db3c3);--sea:#0d4a75;--sea2:#0a3557;--red:#d23a2c;--sun:#ffc933;--line:light-dark(#d7e2ea,#1d3446);--card:light-dark(#f1f6fa,#0d2132)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select{font:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--sea2);color:#fff;padding:10px max(5vw,16px)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.logo{font-family:"Alfa Slab One",Georgia,serif;font-size:20px;color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo svg{flex:none}
+.nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+.nav a{color:#d6e6f2;text-decoration:none;font-weight:700;padding:8px 0}
+.nav a:hover{color:var(--sun)}
+.lang{display:flex;border:1px solid #3f6d90;border-radius:999px;overflow:hidden}
+.lang a{display:flex;align-items:center;color:#d6e6f2;padding:8px 14px;min-height:40px;font-weight:800;text-decoration:none}
+.lang a[aria-current=page]{background:var(--sun);color:#0b1d2b}
+.sw{display:flex;align-items:center;gap:10px;background:none;border:0;color:#d6e6f2;font-weight:800;min-height:40px;cursor:pointer;padding:0}
+.knob{width:46px;height:26px;border-radius:999px;background:#3f6d90;position:relative;flex:none;transition:background .2s}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-pressed=true] .knob{background:var(--sun)}
+.sw[aria-pressed=true] .knob::after{transform:translateX(20px)}
+.spoil select:disabled{opacity:.45;border-color:#3f6d90}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/{{LANG}}/"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#ffc933" stroke-width="2.5"/><path d="M15 4v22M4 15h22" stroke="#d23a2c" stroke-width="3"/><circle cx="15" cy="15" r="3.5" fill="#ffc933"/></svg>Grand Line Archive</a>
+    <nav class="nav">
+      <a href="#map" data-t="navMap">Map</a>
+      <a href="#database" data-t="navDb">Database</a>
+      <a href="#bounty" data-t="navBounty">Bounties</a>
+      <a href="#sagas" data-t="navSagas">Sagas</a>
+      <a href="#community" data-t="navCommunity">Community</a>
+    </nav>
+    <button class="sw" id="shield" aria-pressed="true"><span class="knob" aria-hidden="true"></span><span id="shieldTxt">Hide spoilers</span></button>
+    <div class="lang" role="group" aria-label="Language">
+{{LANG_LINKS}}
+    </div>
+  </div>
+</header>
+
+<style>
+.mapband{background:var(--sea);color:#fff}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px;margin-bottom:22px}
+.head h1{font-size:clamp(34px,5vw,52px)}
+.head p{margin:10px 0 0;color:#cfe1ee;max-width:62ch}
+.spoil{display:flex;flex-direction:column;gap:6px;font-weight:700;color:#cfe1ee}
+.spoil select{min-height:46px;font-size:16px;border-radius:10px;border:2px solid var(--sun);background:#082a45;color:#fff;padding:8px 12px;max-width:100%}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:1000px){.mapgrid{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}}
+.chart{background:#082a45;border-radius:14px;border:1px solid #2a5a80}
+.chart svg{display:block;width:100%;min-width:860px;height:auto}
+.chart text{paint-order:stroke;stroke:#082a45;stroke-width:4px;stroke-linejoin:round}
+.isl{cursor:pointer}
+.isl:focus{outline:none}
+.isl:focus-visible .dot{stroke:var(--sun);stroke-width:3}
+.route{stroke-dasharray:6 8;animation:sail 2.4s linear infinite}
+@keyframes sail{to{stroke-dashoffset:-28}}
+.note{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#cfe1ee;margin-top:10px}
+.note i{display:inline-block;width:22px;height:0;border-top:3px dashed var(--sun);vertical-align:middle;margin-right:6px}
+.panel{background:#fff;color:#0b1d2b;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px;align-self:start}
+:root[data-theme=dark] .panel{background:#0d2132;color:#e8f1f7}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .panel{background:#0d2132;color:#e8f1f7}}
+.panel h2{font-size:32px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:14px;font-weight:800;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--sea) 14%,transparent)}
+.tag.red{background:color-mix(in srgb,var(--red) 18%,transparent)}
+.panel p{margin:0;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips button{border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:none;color:inherit;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.chips button[aria-current=true]{background:var(--sun);color:#0b1d2b;border-color:var(--sun)}
+.chips button:disabled{opacity:.4;cursor:not-allowed}
+.small{font-size:13px;color:var(--mute)}
+</style>
+<section class="band mapband" id="map">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1 data-t="heroTitle">Chart the Grand Line</h1>
+        <p data-t="heroSub">Tap any island to learn what happens there.</p>
+      </div>
+      <label class="spoil" for="prog"><span data-t="spoilLabel">I've reached</span><select id="prog"></select></label>
+    </div>
+    <div class="mapgrid">
+      <div>
+        <div class="chart scroll"><svg id="world" viewBox="0 0 1000 560" role="img" aria-label="Schematic map of the One Piece world"></svg></div>
+        <div class="note"><span><i></i><span data-t="route">Straw Hat route</span></span><span data-t="mapNote">Schematic fan map, not to scale.</span></div>
+      </div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<style>
+.db h2{font-size:clamp(30px,4vw,44px);color:var(--sea)}
+:root[data-theme=dark] .db h2{color:var(--sun)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .db h2{color:var(--sun)}}
+.db .lead{color:var(--mute);margin:10px 0 20px;max-width:65ch}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+.tabs{display:flex;border:2px solid var(--sea);border-radius:999px;overflow:hidden}
+.tabs button{border:0;background:none;color:var(--ink);padding:0 18px;min-height:44px;font-weight:800;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--sea);color:#fff}
+#q{flex:1 1 260px;min-height:46px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
+#q:focus{border-color:var(--sea)}
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.filt button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer;font-size:14px;font-weight:700}
+.filt button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+.av{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:"Alfa Slab One",Georgia,serif;font-size:19px;color:#fff}
+.card h3{font-size:19px;margin-bottom:6px}
+.card h3 a{color:inherit;text-decoration:none}
+.card h3 a:hover{text-decoration:underline}
+.card p{margin:8px 0 0;font-size:15px;color:var(--mute)}
+.card .tags{margin:0}
+.card .tag{font-size:13px;padding:3px 9px}
+.dbnote{font-size:14px;color:var(--mute);margin-top:14px}
+</style>
+<section class="band db" id="database">
+  <div class="wrap">
+    <h2 data-t="dbTitle">Character and Devil Fruit database</h2>
+    <p class="lead" data-t="dbSub">Search the crew, their rivals and the fruits behind their powers.</p>
+    <div class="tools">
+      <div class="tabs" role="tablist">
+        <button id="tab-c" role="tab" aria-selected="true" data-tab="c" data-t="tabChar">Characters</button>
+        <button id="tab-f" role="tab" aria-selected="false" data-tab="f" data-t="tabFruit">Devil Fruits</button>
+      </div>
+      <input id="q" type="search" autocomplete="off">
+    </div>
+    <div class="filt" id="filt"></div>
+    <div class="cards" id="cards"></div>
+    <div class="dbnote" id="dbnote"></div>
+  </div>
+</section>
+
+<style>
+.bty{background:#0b1d2b;color:#fff}
+.bty h2{font-size:clamp(30px,4vw,44px);color:var(--sun)}
+.bty .lead{color:#b9cddc;margin:10px 0 20px;max-width:65ch}
+.bty .filt button{background:#132b3d;border-color:#2a4559;color:#e8f1f7}
+.bty .filt button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#0b1d2b}
+.board{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) max-content;gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid #1d3446}
+.row .who{font-weight:800}
+.row .who small{display:block;font-weight:400;font-size:13px;color:#8fa8ba}
+.track{height:14px;border-radius:999px;background:#132b3d;overflow:hidden}
+.bar{height:100%;border-radius:999px;background:var(--red);min-width:4px}
+.row.sh .bar{background:var(--sun)}
+.amt{font-family:"Alfa Slab One",Georgia,serif;font-size:18px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.hist{grid-column:2/4;display:flex;flex-wrap:wrap;gap:4px 8px;font-size:13px;color:#8fa8ba}
+.hist span{white-space:nowrap}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) max-content}.track{grid-column:1/3;grid-row:2}.hist{grid-column:1/3}}
+</style>
+<section class="band bty" id="bounty">
+  <div class="wrap">
+    <h2 data-t="bTitle">Wanted: the bounty board</h2>
+    <p class="lead" data-t="bSub">Latest bounty for each pirate up to your spoiler setting.</p>
+    <div class="filt" id="bfilt"></div>
+    <div class="board" id="board"></div>
+    <div class="dbnote" id="bnote" style="color:#8fa8ba"></div>
+  </div>
+</section>
+
+<style>
+.sagas h2{font-size:clamp(30px,4vw,44px);color:var(--sea)}
+:root[data-theme=dark] .sagas h2{color:var(--sun)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sagas h2{color:var(--sun)}}
+.sagas .lead{color:var(--mute);margin:10px 0 24px;max-width:65ch}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.saga{background:var(--card);border-radius:12px;padding:18px;border:1px solid var(--line);display:flex;gap:14px}
+.num{font-family:"Alfa Slab One",Georgia,serif;font-size:30px;line-height:1;color:var(--red);flex:none;width:1.6em}
+.saga h3{font-size:20px;margin-bottom:6px}
+.saga ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--mute);font-size:15px}
+.saga.lock{opacity:.55}
+.saga.lock ul{font-style:italic}
+</style>
+<section class="band sagas" id="sagas">
+  <div class="wrap">
+    <h2 data-t="sagasTitle">Every saga, in order</h2>
+    <p class="lead" data-t="sagasSub">11 sagas from Romance Dawn to the Final Saga.</p>
+    <div class="sgrid" id="sgrid"></div>
+  </div>
+</section>
+
+<style>
+.comm{background:var(--red);color:#fff}
+.comm .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:24px 48px;align-items:center}
+@media(min-width:820px){.comm .wrap{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.comm h2{font-size:clamp(32px,4.5vw,48px)}
+.comm p{font-size:17px;max-width:60ch;margin:12px 0 20px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--sun);color:#0b1d2b;font-weight:800;font-size:16px}
+.btn[disabled]{cursor:default}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.plan li{background:rgba(0,0,0,.18);border-radius:10px;padding:14px 16px;font-weight:700;display:flex;gap:12px;align-items:center}
+.plan li::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:3px solid var(--sun)}
+footer{background:var(--sea2);color:#bcd2e2;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}
+footer b{color:#fff;font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:17px}
+</style>
+<section class="band comm" id="community">
+  <div class="wrap">
+    <div>
+      <h2 data-t="commTitle">Nakama wanted</h2>
+      <p data-t="commText">A Discord server is coming soon.</p>
+      <button class="btn" disabled data-t="commBtn">Discord coming soon</button>
+    </div>
+    <ul class="plan" id="plan"></ul>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <b>Grand Line Archive</b>
+    <span data-t="foot">Unofficial fan project.</span>
+  </div>
+</footer>
+
+<script src="/assets/data.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

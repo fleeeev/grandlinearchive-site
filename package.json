@@ -1,0 +1,10 @@
+{
+  "name": "grand-line-archive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Grand Line Archive: trilingual One Piece fan archive (EN/BM/ID)",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "engines": { "node": ">=18" }
+}
