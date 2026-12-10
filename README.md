@@ -22,7 +22,18 @@ npm run build
 
 Hasilnya ada dalam `dist/`, iaitu 145 page: `/en/`, `/ms/`, `/id/`, page untuk setiap watak dan buah, `sitemap.xml` dan `robots.txt`.
 
-## Setting Cloudflare Pages
+## Setting Cloudflare (Workers, cara baru)
+
+Fail `wrangler.jsonc` dah ada dalam repo ni.
+
+| Setting | Nilai |
+|---|---|
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Protect with Cloudflare Access | OFF |
+| API token | biar Cloudflare buat sendiri |
+
+## Setting Cloudflare Pages (cara lama, kalau guna Pages)
 
 | Setting | Nilai |
 |---|---|
