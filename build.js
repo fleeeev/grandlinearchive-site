@@ -23,7 +23,10 @@ const D = {
     back: "Back to the archive", firstSeen: "First appears", fruit: "Devil Fruit", noFruit: "No Devil Fruit",
     type: "Type", bountyHist: "Bounty history", related: "More in this group", users: "Linked character",
     later: "Later revealed", guardBtn: "Show anyway", allChars: "All characters", allFruits: "All Devil Fruits",
-    pick: "Choose your language", afterSaga: "after"
+    pick: "Choose your language", afterSaga: "after",
+    quizTitle: "Devil Fruit quiz: how well do you know One Piece?", quizH: "Devil Fruit quiz",
+    quizDesc: "10 quick questions on Devil Fruits, their users and types. Beat the clock, build a streak and share your score. Spoiler-safe.",
+    quizCta: "Think you know your Devil Fruits? Take the quiz"
   },
   ms: {
     homeTitle: "Grand Line Archive: peta One Piece, bounty dan Buah Iblis",
@@ -33,7 +36,10 @@ const D = {
     back: "Kembali ke arkib", firstSeen: "Mula muncul", fruit: "Buah Iblis", noFruit: "Tiada Buah Iblis",
     type: "Jenis", bountyHist: "Sejarah bounty", related: "Lain dalam kumpulan ni", users: "Watak berkaitan",
     later: "Didedahkan kemudian", guardBtn: "Tunjuk juga", allChars: "Semua watak", allFruits: "Semua Buah Iblis",
-    pick: "Pilih bahasa", afterSaga: "selepas"
+    pick: "Pilih bahasa", afterSaga: "selepas",
+    quizTitle: "Kuiz Buah Iblis: sejauh mana kau kenal One Piece?", quizH: "Kuiz Buah Iblis",
+    quizDesc: "10 soalan pantas pasal Buah Iblis, pengguna dan jenisnya. Lawan masa, kumpul streak dan share markah kau. Selamat dari spoiler.",
+    quizCta: "Rasa dah hafal semua Buah Iblis? Cuba kuiz ni"
   },
   id: {
     homeTitle: "Grand Line Archive: peta One Piece, bounty, dan Buah Iblis",
@@ -43,7 +49,10 @@ const D = {
     back: "Kembali ke arsip", firstSeen: "Pertama muncul", fruit: "Buah Iblis", noFruit: "Tanpa Buah Iblis",
     type: "Tipe", bountyHist: "Riwayat bounty", related: "Lainnya di grup ini", users: "Karakter terkait",
     later: "Terungkap kemudian", guardBtn: "Tampilkan saja", allChars: "Semua karakter", allFruits: "Semua Buah Iblis",
-    pick: "Pilih bahasa", afterSaga: "setelah"
+    pick: "Pilih bahasa", afterSaga: "setelah",
+    quizTitle: "Kuis Buah Iblis: seberapa kenal kamu dengan One Piece?", quizH: "Kuis Buah Iblis",
+    quizDesc: "10 soal cepat tentang Buah Iblis, penggunanya, dan tipenya. Lawan waktu, kumpulkan streak, dan bagikan skormu. Aman dari spoiler.",
+    quizCta: "Merasa hafal semua Buah Iblis? Coba kuisnya"
   }
 };
 
@@ -91,7 +100,7 @@ const header = (lang, rest) =>
   fillText(headerTpl, lang)
     .replace(/href="#/g, `href="/${lang}/#`)
     .replace("{{LANG_LINKS}}", langLinks(lang, rest))
-    .replace("{{LANG}}", lang)
+    .replace(/\{\{LANG\}\}/g, lang)
     .replace(">Hide spoilers<", ">" + esc(T[lang].shield) + "<");
 
 // Small script for detail pages: spoiler switch + hiding anything past the reader's progress
@@ -145,12 +154,14 @@ h2{font-size:26px;margin:34px 0 14px}
 a.locked{display:none}
 .hist .locked>.reveal{flex-direction:row;justify-content:flex-end}
 .hist .reveal strong{display:none}
+.cta{margin:30px 0 0}
+.cta a{display:inline-block;background:var(--sun);color:#0b1d2b;font-weight:800;text-decoration:none;padding:12px 18px;border-radius:999px}
 </style>`;
 
 const reveal = (lang, s) =>
   `<div class="reveal"><strong>${esc(T[lang].hidT)} · ${esc(sagaName(lang, s))}</strong><button type="button">${esc(D[lang].guardBtn)}</button></div>`;
 
-const page = (lang, rest, title, desc, body) => `<!DOCTYPE html>
+const page = (lang, rest, title, desc, body, extra = "") => `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
@@ -163,6 +174,7 @@ ${headTags(lang, rest)}
 ${fontLinks}
 ${baseCss}
 ${detailCss}
+${extra}
 </head>
 <body>
 ${header(lang, rest)}
@@ -225,10 +237,50 @@ ${alts}
 ${users.length ? `<h2>${esc(d.users)}</h2><div class="links">${users.map(x => `<a href="/${lang}/characters/${x.k}/">${esc(x.n)}</a>`).join("")}</div>` : ""}
 ${reveal(lang, f.s)}
 </div>
+<p class="cta"><a href="/${lang}/quiz/">${esc(d.quizCta)}</a></p>
 <h2>${esc(d.allFruits)}</h2>
 <div class="links">${FR.filter(x => x.k !== f.k).map(x => `<a href="/${lang}/devil-fruits/${x.k}/" data-s="${x.s}">${esc(x.n)}</a>`).join("")}</div>`;
     write(`${lang}/${rest}index.html`, page(lang, rest, d.frTitle(f.n), f.d[lang], body));
   }
+}
+
+// ---------- Devil Fruit quiz ----------
+const quizCss = `<style>
+#quiz{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);margin-top:22px}
+.qnote{color:var(--mute);margin:0 0 14px}
+.qbest{margin:0 0 18px}
+.qbtn{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--sea);color:#fff;font-weight:800;cursor:pointer}
+.qbtn.big{background:var(--sun);color:#0b1d2b;font-size:18px;padding:0 28px}
+.qbtn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.qbar{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;color:var(--mute)}
+.qbar b{color:var(--ink)}
+.qtime{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 20px}
+.qtime i{display:block;height:100%;background:var(--sun);transition:width .1s linear}
+.qq{font-size:clamp(22px,3.4vw,30px);margin:0 0 18px}
+.qopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.qopt{min-height:56px;text-align:left;padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;border-left:6px solid var(--tc,var(--sea))}
+.qopt:hover:not(:disabled){border-color:var(--sun)}
+.qopt.ok{background:color-mix(in srgb,#2f9d4a 22%,var(--bg));border-color:#2f9d4a}
+.qopt.no{background:color-mix(in srgb,var(--red) 22%,var(--bg));border-color:var(--red)}
+.qopt:disabled{cursor:default}
+.qfeed{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:18px;min-height:46px}
+.qfeed a{color:var(--ink)}
+.qfeed .qbtn{margin-left:auto}
+.g{color:#2f9d4a}.r{color:var(--red)}
+.qbig{font-family:"Alfa Slab One",Georgia,serif;font-size:64px;line-height:1;margin:6px 0}
+.qrow{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+#quiz h3{font-size:20px;margin:26px 0 12px}
+</style>`;
+urls.push("quiz/");
+for (const lang of LANGS) {
+  const d = D[lang];
+  const body = `<div class="crumb"><a href="/${lang}/#database">${esc(d.back)}</a></div>
+<h1>${esc(d.quizH)}</h1>
+<p class="lead" style="margin:12px 0 0">${esc(d.quizDesc)}</p>
+<section id="quiz" aria-live="polite"></section>
+<script src="/assets/data.js"></script>
+<script src="/assets/quiz.js"></script>`;
+  write(`${lang}/quiz/index.html`, page(lang, "quiz/", d.quizTitle, d.quizDesc, body, quizCss));
 }
 
 // ---------- language home pages ----------
@@ -270,6 +322,7 @@ location.replace("/"+l+"/")}
 fs.mkdirSync(path.join(OUT, "assets"), { recursive: true });
 fs.copyFileSync(path.join(__dirname, "src/data.js"), path.join(OUT, "assets/data.js"));
 fs.copyFileSync(path.join(__dirname, "src/app.js"), path.join(OUT, "assets/app.js"));
+fs.copyFileSync(path.join(__dirname, "src/quiz.js"), path.join(OUT, "assets/quiz.js"));
 
 const today = new Date();
 const lastmod = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
