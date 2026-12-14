@@ -141,6 +141,10 @@ button,select{font:inherit}
 .card h3{font-size:19px;margin-bottom:6px}
 .card h3 a{color:inherit;text-decoration:none}
 .card h3 a:hover{text-decoration:underline}
+.card{position:relative;transition:border-color .15s,transform .15s}
+.card h3 a::after{content:"";position:absolute;inset:0;border-radius:12px}
+.card:hover{border-color:var(--sun);transform:translateY(-2px)}
+.card:focus-within{border-color:var(--sun)}
 .card p{margin:8px 0 0;font-size:15px;color:var(--mute)}
 .card .tags{margin:0}
 .card .tag{font-size:13px;padding:3px 9px}
