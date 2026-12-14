@@ -105,23 +105,34 @@ ${alts}
 // "Latest from the One Piece world" on the home page.
 // Add a post: paste its link (an X post, or a YouTube video) and who posted it.
 // note is optional: one short line in each language. Empty list = section hidden.
+// Works with: an X post, an X profile, a YouTube video, or a YouTube channel (/channel/UC...),
+// which shows that channel's latest uploads and updates by itself.
 const FEED = [
   // { url: "https://x.com/SOME_ACCOUNT/status/1234567890", who: "@SOME_ACCOUNT", note: { en: "...", ms: "...", id: "..." } },
+  { url: "https://www.youtube.com/channel/UCdAHaWcKdpbT5XkN2Er6BUQ", who: "ONE PIECE Official YouTube",
+    note: { en: "The latest trailers and videos from the official One Piece channel.", ms: "Trailer dan video terbaru dari channel rasmi One Piece.", id: "Trailer dan video terbaru dari kanal resmi One Piece." } },
+  { url: "https://x.com/Eiichiro_Staff", who: "@Eiichiro_Staff",
+    note: { en: "Official One Piece staff account on X: news straight from the manga team.", ms: "Akaun rasmi staf One Piece di X: berita terus dari team manga.", id: "Akun resmi staf One Piece di X: kabar langsung dari tim manga." } },
 ];
 const FEEDTXT = {
-  en: { h: "Latest from the One Piece world", sub: "Posts from the creators, the official accounts and fellow fan projects. Tap a card to load it.", load: "Tap to load post", loadYt: "Tap to load video", open: "Open original", note: "Loading shows content from X or YouTube, which may set their cookies." },
-  ms: { h: "Terkini dari dunia One Piece", sub: "Post dari pencipta, akaun rasmi dan projek peminat lain. Tekan kad untuk muat.", load: "Tekan untuk muat post", loadYt: "Tekan untuk muat video", open: "Buka asal", note: "Bila dimuat, kandungan datang dari X atau YouTube, yang mungkin letak cookie mereka." },
-  id: { h: "Terbaru dari dunia One Piece", sub: "Postingan dari kreator, akun resmi, dan proyek penggemar lain. Ketuk kartu untuk memuat.", load: "Ketuk untuk memuat postingan", loadYt: "Ketuk untuk memuat video", open: "Buka asli", note: "Saat dimuat, konten berasal dari X atau YouTube, yang mungkin memasang cookie mereka." }
+  en: { h: "Latest from the One Piece world", sub: "Posts from the creators, the official accounts and fellow fan projects. Tap a card to load it.", load: "Tap to load post", loadYt: "Tap to load video", loadCh: "Tap to load latest videos", visit: "Visit on X", open: "Open original", note: "Loading shows content from X or YouTube, which may set their cookies." },
+  ms: { h: "Terkini dari dunia One Piece", sub: "Post dari pencipta, akaun rasmi dan projek peminat lain. Tekan kad untuk muat.", load: "Tekan untuk muat post", loadYt: "Tekan untuk muat video", loadCh: "Tekan untuk muat video terbaru", visit: "Lawat di X", open: "Buka asal", note: "Bila dimuat, kandungan datang dari X atau YouTube, yang mungkin letak cookie mereka." },
+  id: { h: "Terbaru dari dunia One Piece", sub: "Postingan dari kreator, akun resmi, dan proyek penggemar lain. Ketuk kartu untuk memuat.", load: "Ketuk untuk memuat postingan", loadYt: "Ketuk untuk memuat video", loadCh: "Ketuk untuk memuat video terbaru", visit: "Kunjungi di X", open: "Buka asli", note: "Saat dimuat, konten berasal dari X atau YouTube, yang mungkin memasang cookie mereka." }
 };
 const ytId = u => (u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/) || [])[1];
 const feedSection = lang => {
   if (!FEED.length) return "";
   const t = FEEDTXT[lang];
   const cards = FEED.map(p => {
-    const yt = ytId(p.url), url = p.url.replace("://twitter.com/", "://x.com/");
+    const yt = ytId(p.url), url = p.url.replace("://twitter.com/", "://x.com/").replace(/\?.*$/, "");
+    const ch = (p.url.match(/youtube\.com\/channel\/UC([\w-]{22})/) || [])[1];
+    const xPost = /x\.com\/[^/]+\/status\/\d+/.test(url);
     const note = p.note && p.note[lang] ? `<p>${esc(p.note[lang])}</p>` : "";
-    return `<article class="fcard"><div class="fwho"><b>${esc(p.who || "")}</b><span>${yt ? "YouTube" : "X"}</span></div>${note}
-<button type="button" class="fload" data-kind="${yt ? "yt" : "x"}" data-src="${esc(yt || url)}">${esc(yt ? t.loadYt : t.load)}</button>
+    const head = `<article class="fcard"><div class="fwho"><b>${esc(p.who || "")}</b><span>${yt || ch ? "YouTube" : "X"}</span></div>${note}`;
+    if (!yt && !ch && !xPost) // an X profile: X no longer allows timeline embeds for logged-out visitors, so link to it
+      return head + `<a class="fload fvisit" href="${esc(url)}" target="_blank" rel="noopener">${esc(t.visit)}</a></article>`;
+    const kind = ch ? "ch" : yt ? "yt" : "x", src = ch ? "UU" + ch : yt || url;
+    return head + `<button type="button" class="fload" data-kind="${kind}" data-src="${esc(src)}">${esc(ch ? t.loadCh : yt ? t.loadYt : t.load)}</button>
 <a class="fopen" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(t.open)}</a></article>`;
   }).join("");
   return `<style>
@@ -133,6 +144,7 @@ const feedSection = lang => {
 .fcard p{margin:0}
 .fload{min-height:48px;border-radius:10px;border:2px dashed var(--sea);background:transparent;color:var(--ink);font-weight:800;cursor:pointer}
 .fload:hover{border-style:solid;border-color:var(--sun)}
+a.fvisit{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .fopen{font-size:14px;color:var(--mute)}
 .fyt{position:relative;aspect-ratio:16/9}.fyt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px}
 .feed small{display:block;margin-top:14px;color:var(--mute)}
@@ -144,10 +156,10 @@ const feedSection = lang => {
 </div></section>
 <script>
 document.querySelector(".feed").addEventListener("click",e=>{
-  const b=e.target.closest(".fload");if(!b)return;
-  if(b.dataset.kind==="yt"){
+  const b=e.target.closest("button.fload");if(!b)return;
+  if(b.dataset.kind==="yt"||b.dataset.kind==="ch"){
     const w=document.createElement("div");w.className="fyt";
-    const f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(b.dataset.src)+"?autoplay=1";
+    const f=document.createElement("iframe");f.src=b.dataset.kind==="ch"?"https://www.youtube-nocookie.com/embed/videoseries?list="+encodeURIComponent(b.dataset.src):"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(b.dataset.src)+"?autoplay=1";
     f.allow="autoplay; encrypted-media; picture-in-picture";f.allowFullscreen=true;f.title="YouTube";w.appendChild(f);b.replaceWith(w);return;
   }
   const q=document.createElement("blockquote");q.className="twitter-tweet";q.dataset.dnt="true";
