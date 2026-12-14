@@ -3,6 +3,15 @@
 // To move to your own domain later, change SITE below and rebuild.
 const SITE = "https://grandlinearchive.com";
 
+// Social media accounts. Paste the full link to each profile between the quotes.
+// Empty = the button shows as "coming soon" and is not clickable.
+const SOCIAL = {
+  TikTok: "",
+  Threads: "",
+  X: "",
+  Instagram: ""
+};
+
 const fs = require("fs");
 const path = require("path");
 const G = require("./src/data.js");
@@ -93,6 +102,14 @@ ${alts}
 };
 
 // Pre-fill every data-t element with the right language so search engines see real text
+const SOC = {
+  en: { follow: "Follow us", soon: "soon" },
+  ms: { follow: "Ikuti kami", soon: "akan datang" },
+  id: { follow: "Ikuti kami", soon: "segera" }
+};
+const socialRow = lang => `<div class="social"><b>${SOC[lang].follow}</b>${Object.entries(SOCIAL).map(([n, u]) =>
+  u ? `<a href="${esc(u)}" target="_blank" rel="noopener me">${n}</a>` : `<span class="soon" aria-disabled="true">${n}<small>${SOC[lang].soon}</small></span>`).join("")}</div>`;
+
 const fillText = (html, lang) =>
   html.replace(/(<([a-z0-9]+)[^>]*\sdata-t="([A-Za-z]+)"[^>]*>)([^<]*)(<\/\2>)/g, (all, open, tag, key, txt, close) => {
     const v = T[lang][key];
@@ -204,7 +221,7 @@ ${header(lang, rest)}
 ${body}
 ${shareBar(lang, rest, title)}
 </main>
-${fillText(footerTpl, lang)}
+${fillText(footerTpl, lang).replace("{{SOCIAL}}", socialRow(lang))}
 ${guardJs}
 ${shareJs}
 </body>
@@ -313,6 +330,7 @@ for (const lang of LANGS) {
   const d = D[lang];
   const html = fillText(home, lang)
     .replace(/\{\{LANG\}\}/g, lang)
+    .replace(/\{\{SOCIAL\}\}/g, socialRow(lang))
     .replace("{{TITLE}}", esc(d.homeTitle))
     .replace("{{DESC}}", esc(d.homeDesc))
     .replace("{{HEAD}}", headTags(lang, ""))
