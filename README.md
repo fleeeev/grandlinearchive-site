@@ -21,7 +21,7 @@ Perlukan Node.js 18 ke atas.
 npm run build
 ```
 
-Hasilnya ada dalam `dist/`, iaitu 268 page: `/en/`, `/ms/`, `/id/`, page untuk setiap watak dan buah, `sitemap.xml` dan `robots.txt`.
+Hasilnya ada dalam `dist/`, iaitu 271 page: `/en/`, `/ms/`, `/id/`, page untuk setiap watak dan buah, `sitemap.xml` dan `robots.txt`.
 
 ## Setting Cloudflare (Workers, cara baru)
 

@@ -15,7 +15,7 @@ const SOCIAL = {
 const fs = require("fs");
 const path = require("path");
 const G = require("./src/data.js");
-const { T, SAGAS, CH, FR, BT, GCOL, TCOL } = G;
+const { T, SAGAS, CH, FR, BT, GCOL, TCOL, ARCS } = G;
 
 const LANGS = ["en", "ms", "id"];
 const LABEL = { en: "EN", ms: "BM", id: "ID" };
@@ -391,6 +391,77 @@ for (const lang of LANGS) {
 <script src="/assets/data.js"></script>
 <script src="/assets/quiz.js"></script>`;
   write(`${lang}/quiz/index.html`, page(lang, "quiz/", d.quizTitle, d.quizDesc, body, quizCss));
+}
+
+// ---------- manga guide: every arc and its chapters ----------
+const MG = {
+  en: { title: "One Piece manga guide: every arc and chapter range", h: "Manga guide: every arc and chapter",
+    desc: "Every One Piece arc in order with its chapter range, saga and a spoiler-light summary. Find which arc any chapter belongs to.",
+    find: "Which arc is a chapter in?", ph: "Chapter number, e.g. 650", inArc: (c, a, s) => `Chapter ${c} is in the ${a} arc (${s}).`, beyond: c => `Chapter ${c} hasn't been mapped yet.`,
+    setProg: "I've read up to here: hide spoilers after this", chap: (a, b) => b ? `Chapters ${a}–${b}` : `Chapter ${a} onwards`, count: n => `${n} chapters`, ongoing: "ongoing",
+    arcs: "arcs", read: "Read it legally", readTxt: "MANGA Plus by Shueisha publishes One Piece officially and for free, including the newest chapters. Buying the volumes supports Oda and the team.", readBtn: "Open MANGA Plus" },
+  ms: { title: "Panduan manga One Piece: setiap arc dan julat chapter", h: "Panduan manga: setiap arc dan chapter",
+    desc: "Semua arc One Piece ikut turutan, dengan julat chapter, saga dan ringkasan tanpa spoiler besar. Cari chapter mana masuk arc apa.",
+    find: "Chapter ni dalam arc apa?", ph: "Nombor chapter, contoh 650", inArc: (c, a, s) => `Chapter ${c} dalam arc ${a} (${s}).`, beyond: c => `Chapter ${c} belum dimasukkan lagi.`,
+    setProg: "Aku dah baca sampai sini: sorok spoiler selepas ni", chap: (a, b) => b ? `Chapter ${a}–${b}` : `Chapter ${a} dan seterusnya`, count: n => `${n} chapter`, ongoing: "sedang berjalan",
+    arcs: "arc", read: "Baca secara sah", readTxt: "MANGA Plus dari Shueisha terbitkan One Piece secara rasmi dan percuma, termasuk chapter terbaru. Beli volume pula sokong Oda dan team dia.", readBtn: "Buka MANGA Plus" },
+  id: { title: "Panduan manga One Piece: setiap arc dan rentang chapter", h: "Panduan manga: setiap arc dan chapter",
+    desc: "Semua arc One Piece berurutan, dengan rentang chapter, saga, dan ringkasan minim spoiler. Cari chapter tertentu ada di arc mana.",
+    find: "Chapter ini ada di arc apa?", ph: "Nomor chapter, misalnya 650", inArc: (c, a, s) => `Chapter ${c} ada di arc ${a} (${s}).`, beyond: c => `Chapter ${c} belum dimasukkan.`,
+    setProg: "Aku sudah baca sampai sini: sembunyikan spoiler setelahnya", chap: (a, b) => b ? `Chapter ${a}–${b}` : `Chapter ${a} dan seterusnya`, count: n => `${n} chapter`, ongoing: "sedang berjalan",
+    arcs: "arc", read: "Baca secara legal", readTxt: "MANGA Plus dari Shueisha menerbitkan One Piece secara resmi dan gratis, termasuk chapter terbaru. Membeli volume mendukung Oda dan timnya.", readBtn: "Buka MANGA Plus" }
+};
+const mangaCss = `<style>
+.mfind{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:22px 0 8px}
+.mfind label{font-weight:800;display:block;margin-bottom:8px}
+.mfind input{width:100%;max-width:320px;min-height:48px;font:inherit;font-size:17px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.mfind input:focus{border-color:var(--sun);outline:0}
+#mres{margin:12px 0 0;min-height:1.5em;font-weight:700}
+#mset{display:none;margin-top:10px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--hot);color:#0b1d2b;font:inherit;font-weight:800;cursor:pointer}
+.saga{margin-top:34px}
+.saga h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.saga h2 small{font-family:"Nunito Sans",system-ui,sans-serif;font-size:15px;color:var(--mute);font-weight:700}
+.arcs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.arc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.arc.hit{border-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 35%,transparent)}
+.arc h3{font-size:19px}
+.arc .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:800;color:var(--mute);margin:4px 0 6px}
+.arc p{margin:0}
+.read{margin-top:40px;background:var(--grad);color:#fff;border-radius:16px;padding:20px}
+.read h2{margin:0 0 8px}.read p{margin:0 0 14px;color:#e6eef5}
+.read a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:var(--hot);color:#0b1d2b;font-weight:800;text-decoration:none}
+</style>`;
+urls.push("manga/");
+for (const lang of LANGS) {
+  const m = MG[lang];
+  const groups = SAGAS.map((sg, i) => {
+    const s = i + 1, arcs = ARCS.filter(a => a.s === s);
+    const from = arcs[0].a, to = arcs[arcs.length - 1].b;
+    return `<section class="saga" data-s="${s}"><h2>${esc(sagaName(lang, s))}<small>${esc(m.chap(from, to))} · ${arcs.length} ${esc(m.arcs)}</small></h2>
+<ul class="arcs">${arcs.map(a => `<li class="arc" id="arc-${a.a}" data-a="${a.a}"><h3>${esc(a.n)}</h3><div class="meta"><span>${esc(m.chap(a.a, a.b))}</span><span>${a.b ? esc(m.count(a.b - a.a + 1)) : esc(m.ongoing)}</span></div><p>${esc(a.d[lang])}</p></li>`).join("")}</ul>
+${reveal(lang, s)}</section>`;
+  }).join("\n");
+  const arcData = JSON.stringify(ARCS.map(a => [a.n, a.s, a.a, a.b]));
+  const sagaNames = JSON.stringify(SAGAS.map((_, i) => sagaName(lang, i + 1)));
+  const body = `<div class="crumb"><a href="/${lang}/">${esc(D[lang].back)}</a></div>
+<h1>${esc(m.h)}</h1>
+<p class="lead" style="margin:12px 0 0">${esc(m.desc)}</p>
+<div class="mfind"><label for="mq">${esc(m.find)}</label><input id="mq" type="number" inputmode="numeric" min="1" placeholder="${esc(m.ph)}">
+<p id="mres" aria-live="polite"></p><button type="button" id="mset">${esc(m.setProg)}</button></div>
+${groups}
+<div class="read"><h2>${esc(m.read)}</h2><p>${esc(m.readTxt)}</p><a href="https://mangaplus.shueisha.co.jp/" target="_blank" rel="noopener">${esc(m.readBtn)}</a></div>
+<script>
+{const A=${arcData},SN=${sagaNames},q=document.getElementById("mq"),res=document.getElementById("mres"),set=document.getElementById("mset");
+const T={inArc:${m.inArc.toString()},beyond:${m.beyond.toString()}};let hit=null;
+q.addEventListener("input",()=>{document.querySelectorAll(".arc.hit").forEach(e=>e.classList.remove("hit"));set.style.display="none";
+  const c=Math.floor(+q.value);if(!c||c<1){res.textContent="";return}
+  hit=c>1250?null:A.find(a=>c>=a[2]&&(a[3]===null||c<=a[3]));
+  if(!hit){res.textContent=T.beyond(c);return}
+  res.textContent=T.inArc(c,hit[0],SN[hit[1]-1]);set.style.display="inline-flex";
+  const el=document.getElementById("arc-"+hit[2]);const box=el.closest("[data-s]");if(!box.classList.contains("locked")){el.classList.add("hit")}});
+set.addEventListener("click",()=>{if(!hit)return;try{localStorage.setItem("gla-prog",String(hit[1]));localStorage.setItem("gla-shield","1")}catch(e){}location.reload()});}
+</script>`;
+  write(`${lang}/manga/index.html`, page(lang, "manga/", m.title, m.desc, body, mangaCss));
 }
 
 // ---------- language home pages ----------
