@@ -397,13 +397,19 @@ for (const lang of LANGS) {
 const DY = {
   en: { title: "Daily One Piece character: guess today's mystery pirate", h: "Daily character", desc: "A new mystery One Piece character every day. Six guesses, a new clue after each miss. Keep your streak going and share your result.",
     hub: "Play: One Piece mini games", hubH: "Play", hubDesc: "Mini games for One Piece fans. A new daily puzzle every day, plus quick quizzes. All spoiler-safe.",
-    dTag: "New every day", qTag: "10 questions" },
+    dTag: "New every day", qTag: "10 questions",
+    cTitle: "Which Straw Hat are you? One Piece personality quiz", cH: "Which Straw Hat are you?", cTag: "Personality + growth",
+    cDesc: "Answer 10 questions about how you live and work. Find your Straw Hat crewmate, your real strength and three practical tips to grow." },
   ms: { title: "Teka Watak Harian One Piece: siapa watak misteri hari ni?", h: "Teka Watak Harian", desc: "Watak One Piece misteri baru setiap hari. Enam cubaan, klu baru setiap kali salah. Jaga streak kau dan share result.",
     hub: "Main: mini game One Piece", hubH: "Main", hubDesc: "Mini game untuk peminat One Piece. Teka-teki baru setiap hari, dan kuiz pantas. Semua selamat dari spoiler.",
-    dTag: "Baru setiap hari", qTag: "10 soalan" },
+    dTag: "Baru setiap hari", qTag: "10 soalan",
+    cTitle: "Kau ahli kru Straw Hat yang mana? Kuiz personaliti One Piece", cH: "Kau ahli kru yang mana?", cTag: "Personaliti + perkembangan diri",
+    cDesc: "Jawab 10 soalan pasal cara kau hidup dan bekerja. Kenal ahli kru Straw Hat kau, kekuatan sebenar kau dan tiga tips praktikal untuk berkembang." },
   id: { title: "Tebak Karakter Harian One Piece: siapa karakter misteri hari ini?", h: "Tebak Karakter Harian", desc: "Karakter One Piece misteri baru setiap hari. Enam tebakan, petunjuk baru setiap kali salah. Jaga streak dan bagikan hasilmu.",
     hub: "Main: mini game One Piece", hubH: "Main", hubDesc: "Mini game untuk penggemar One Piece. Teka-teki baru setiap hari, plus kuis cepat. Semua aman dari spoiler.",
-    dTag: "Baru setiap hari", qTag: "10 soal" }
+    dTag: "Baru setiap hari", qTag: "10 soal",
+    cTitle: "Kamu anggota kru Topi Jerami yang mana? Kuis kepribadian One Piece", cH: "Kamu anggota kru yang mana?", cTag: "Kepribadian + pengembangan diri",
+    cDesc: "Jawab 10 soal tentang caramu hidup dan bekerja. Temukan rekan kru Topi Jerami-mu, kekuatan aslimu, dan tiga tips praktis untuk berkembang." }
 };
 const dailyCss = `<style>
 #daily{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);margin-top:22px}
@@ -437,8 +443,16 @@ a.qbtn{display:inline-flex;align-items:center;text-decoration:none}
 .game p{margin:0;color:#e6eef5}
 .game .tag{align-self:flex-start;background:var(--hot);color:#0b1d2b;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px}
 .game.alt{background:linear-gradient(135deg,#d23a2c,#7a2c6e 60%,#0a3557)}
+.game.crew{background:linear-gradient(135deg,#2f7d3a,#1f5f8b 55%,#4b2a86)}
+#crew{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);margin-top:22px}
+.cfriend{font-weight:800;font-size:18px;margin:0 0 10px}
+.cres{border-left:6px solid var(--c);padding-left:16px}
+.ctitle{font-weight:800;color:var(--c);font-size:18px;margin:-8px 0 10px}
+.cres h3{font-size:19px;margin:18px 0 6px}
+.cres p{margin:0}
+.ctips{margin:0;padding-left:22px;display:grid;gap:6px}
 </style>`;
-urls.push("daily/", "play/");
+urls.push("daily/", "play/", "crew/");
 for (const lang of LANGS) {
   const y = DY[lang], d = D[lang];
   const body = `<div class="crumb"><a href="/${lang}/play/">${esc(y.hubH)}</a></div>
@@ -453,8 +467,15 @@ for (const lang of LANGS) {
 <p class="lead" style="margin:12px 0 0">${esc(y.hubDesc)}</p>
 <div class="games">
 <a class="game" href="/${lang}/daily/"><span class="tag">${esc(y.dTag)}</span><h2>${esc(y.h)}</h2><p>${esc(y.desc)}</p></a>
+<a class="game crew" href="/${lang}/crew/"><span class="tag">${esc(y.cTag)}</span><h2>${esc(y.cH)}</h2><p>${esc(y.cDesc)}</p></a>
 <a class="game alt" href="/${lang}/quiz/"><span class="tag">${esc(y.qTag)}</span><h2>${esc(d.quizH)}</h2><p>${esc(d.quizDesc)}</p></a>
 </div>`;
+  const crewBody = `<div class="crumb"><a href="/${lang}/play/">${esc(y.hubH)}</a></div>
+<h1>${esc(y.cH)}</h1>
+<p class="lead" style="margin:12px 0 0">${esc(y.cDesc)}</p>
+<section id="crew" aria-live="polite"></section>
+<script src="/assets/crew.js"></script>`;
+  write(`${lang}/crew/index.html`, page(lang, "crew/", y.cTitle, y.cDesc, crewBody, quizCss + dailyCss));
   write(`${lang}/play/index.html`, page(lang, "play/", y.hub, y.hubDesc, hub, dailyCss));
 }
 
@@ -572,6 +593,7 @@ fs.copyFileSync(path.join(__dirname, "src/data.js"), path.join(OUT, "assets/data
 fs.copyFileSync(path.join(__dirname, "src/app.js"), path.join(OUT, "assets/app.js"));
 fs.copyFileSync(path.join(__dirname, "src/quiz.js"), path.join(OUT, "assets/quiz.js"));
 fs.copyFileSync(path.join(__dirname, "src/daily.js"), path.join(OUT, "assets/daily.js"));
+fs.copyFileSync(path.join(__dirname, "src/crew.js"), path.join(OUT, "assets/crew.js"));
 
 const today = new Date();
 const lastmod = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
