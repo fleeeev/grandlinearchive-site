@@ -26,7 +26,8 @@ const D = {
     pick: "Choose your language", afterSaga: "after",
     quizTitle: "Devil Fruit quiz: how well do you know One Piece?", quizH: "Devil Fruit quiz",
     quizDesc: "10 quick questions on Devil Fruits, their users and types. Beat the clock, build a streak and share your score. Spoiler-safe.",
-    quizCta: "Think you know your Devil Fruits? Take the quiz"
+    quizCta: "Think you know your Devil Fruits? Take the quiz",
+    share: "Share this page", copyLink: "Copy link", copied: "Link copied"
   },
   ms: {
     homeTitle: "Grand Line Archive: peta One Piece, bounty dan Buah Iblis",
@@ -39,7 +40,8 @@ const D = {
     pick: "Pilih bahasa", afterSaga: "selepas",
     quizTitle: "Kuiz Buah Iblis: sejauh mana kau kenal One Piece?", quizH: "Kuiz Buah Iblis",
     quizDesc: "10 soalan pantas pasal Buah Iblis, pengguna dan jenisnya. Lawan masa, kumpul streak dan share markah kau. Selamat dari spoiler.",
-    quizCta: "Rasa dah hafal semua Buah Iblis? Cuba kuiz ni"
+    quizCta: "Rasa dah hafal semua Buah Iblis? Cuba kuiz ni",
+    share: "Share page ni", copyLink: "Copy link", copied: "Link dah copy"
   },
   id: {
     homeTitle: "Grand Line Archive: peta One Piece, bounty, dan Buah Iblis",
@@ -52,7 +54,8 @@ const D = {
     pick: "Pilih bahasa", afterSaga: "setelah",
     quizTitle: "Kuis Buah Iblis: seberapa kenal kamu dengan One Piece?", quizH: "Kuis Buah Iblis",
     quizDesc: "10 soal cepat tentang Buah Iblis, penggunanya, dan tipenya. Lawan waktu, kumpulkan streak, dan bagikan skormu. Aman dari spoiler.",
-    quizCta: "Merasa hafal semua Buah Iblis? Coba kuisnya"
+    quizCta: "Merasa hafal semua Buah Iblis? Coba kuisnya",
+    share: "Bagikan halaman ini", copyLink: "Salin link", copied: "Link tersalin"
   }
 };
 
@@ -155,11 +158,30 @@ a.locked{display:none}
 .hist .locked>.reveal{flex-direction:row;justify-content:flex-end}
 .hist .reveal strong{display:none}
 .cta{margin:30px 0 0}
+.share{margin-top:40px;padding-top:6px;border-top:1px solid var(--line)}
+.share .copy{border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--ink);font-weight:700;font-size:15px;background:var(--card);cursor:pointer;font-family:inherit}
+.share .copy:hover{border-color:var(--sea)}
 .cta a{display:inline-block;background:var(--sun);color:#0b1d2b;font-weight:800;text-decoration:none;padding:12px 18px;border-radius:999px}
 </style>`;
 
 const reveal = (lang, s) =>
   `<div class="reveal"><strong>${esc(T[lang].hidT)} · ${esc(sagaName(lang, s))}</strong><button type="button">${esc(D[lang].guardBtn)}</button></div>`;
+
+// Share buttons for any page. Plain links, so they work without JavaScript.
+const shareBar = (lang, rest, title) => {
+  const d = D[lang], url = `${SITE}/${lang}/${rest}`, u = encodeURIComponent(url), t = encodeURIComponent(title + " | Grand Line Archive");
+  const nets = [
+    ["WhatsApp", `https://wa.me/?text=${t}%20${u}`],
+    ["Threads", `https://www.threads.net/intent/post?text=${t}%20${u}`],
+    ["X", `https://x.com/intent/post?text=${t}&url=${u}`],
+    ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+    ["Telegram", `https://t.me/share/url?url=${u}&text=${t}`]
+  ];
+  return `<div class="share"><h2>${esc(d.share)}</h2><div class="links">${nets.map(([n, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener">${n}</a>`).join("")}<button type="button" class="copy" data-url="${esc(url)}" data-done="${esc(d.copied)}">${esc(d.copyLink)}</button></div></div>`;
+};
+const shareJs = `<script>
+document.addEventListener("click",async e=>{const b=e.target.closest(".copy");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.url);b.textContent=b.dataset.done}catch(x){}});
+</script>`;
 
 const page = (lang, rest, title, desc, body, extra = "") => `<!DOCTYPE html>
 <html lang="${lang}">
@@ -180,9 +202,11 @@ ${extra}
 ${header(lang, rest)}
 <main class="band">
 ${body}
+${shareBar(lang, rest, title)}
 </main>
 ${fillText(footerTpl, lang)}
 ${guardJs}
+${shareJs}
 </body>
 </html>
 `;
