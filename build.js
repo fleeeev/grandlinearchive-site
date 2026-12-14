@@ -247,7 +247,7 @@ a.locked{display:none}
 .share{margin-top:40px;padding-top:6px;border-top:1px solid var(--line)}
 .share .copy{border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--ink);font-weight:700;font-size:15px;background:var(--card);cursor:pointer;font-family:inherit}
 .share .copy:hover{border-color:var(--sea)}
-.cta a{display:inline-block;background:var(--sun);color:#0b1d2b;font-weight:800;text-decoration:none;padding:12px 18px;border-radius:999px}
+.cta a{display:inline-block;background:var(--hot);color:#0b1d2b;font-weight:800;text-decoration:none;padding:12px 18px;border-radius:999px}
 </style>`;
 
 const reveal = (lang, s) =>
@@ -360,12 +360,12 @@ const quizCss = `<style>
 .qnote{color:var(--mute);margin:0 0 14px}
 .qbest{margin:0 0 18px}
 .qbtn{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--sea);color:#fff;font-weight:800;cursor:pointer}
-.qbtn.big{background:var(--sun);color:#0b1d2b;font-size:18px;padding:0 28px}
+.qbtn.big{background:var(--hot);color:#0b1d2b;font-size:18px;padding:0 28px}
 .qbtn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .qbar{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;color:var(--mute)}
 .qbar b{color:var(--ink)}
 .qtime{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 20px}
-.qtime i{display:block;height:100%;background:var(--sun);transition:width .1s linear}
+.qtime i{display:block;height:100%;background:var(--hot);transition:width .1s linear}
 .qq{font-size:clamp(22px,3.4vw,30px);margin:0 0 18px}
 .qopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .qopt{min-height:56px;text-align:left;padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;border-left:6px solid var(--tc,var(--sea))}
