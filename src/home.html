@@ -49,12 +49,7 @@ button,select{font:inherit}
 .knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
 .sw[aria-pressed=true] .knob{background:var(--sun)}
 .sw[aria-pressed=true] .knob::after{transform:translateX(20px)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;scroll-snap-type:x proximity;max-width:min(100%,560px)}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;scroll-snap-align:start;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
-.chips button:hover{border-color:var(--sun)}
-.chips button[aria-checked=true]{background:var(--hot);border-color:transparent;color:#0b1d2b}
-.chips.off{opacity:.45;pointer-events:none}
+.spoil select:disabled{opacity:.45;border-color:#3f6d90}
 .lang a[aria-current=page]{background:var(--hot)}
 /* floating dock, like the macOS Dock: on every screen size */
 .top .nav{display:none}
@@ -150,7 +145,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
         <h1 data-t="heroTitle">Chart the Grand Line</h1>
         <p data-t="heroSub">Tap any island to learn what happens there.</p>
       </div>
-      <div class="spoil"><span id="progLbl" data-t="spoilLabel">I've reached</span><div class="chips" id="prog" role="radiogroup" aria-labelledby="progLbl"></div></div>
+      <label class="spoil" for="prog"><span data-t="spoilLabel">I've reached</span><select id="prog"></select></label>
     </div>
     <div class="mapgrid">
       <div>
