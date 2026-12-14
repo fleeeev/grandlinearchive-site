@@ -102,6 +102,63 @@ ${alts}
 };
 
 // Pre-fill every data-t element with the right language so search engines see real text
+// "Latest from the One Piece world" on the home page.
+// Add a post: paste its link (an X post, or a YouTube video) and who posted it.
+// note is optional: one short line in each language. Empty list = section hidden.
+const FEED = [
+  // { url: "https://x.com/SOME_ACCOUNT/status/1234567890", who: "@SOME_ACCOUNT", note: { en: "...", ms: "...", id: "..." } },
+];
+const FEEDTXT = {
+  en: { h: "Latest from the One Piece world", sub: "Posts from the creators, the official accounts and fellow fan projects. Tap a card to load it.", load: "Tap to load post", loadYt: "Tap to load video", open: "Open original", note: "Loading shows content from X or YouTube, which may set their cookies." },
+  ms: { h: "Terkini dari dunia One Piece", sub: "Post dari pencipta, akaun rasmi dan projek peminat lain. Tekan kad untuk muat.", load: "Tekan untuk muat post", loadYt: "Tekan untuk muat video", open: "Buka asal", note: "Bila dimuat, kandungan datang dari X atau YouTube, yang mungkin letak cookie mereka." },
+  id: { h: "Terbaru dari dunia One Piece", sub: "Postingan dari kreator, akun resmi, dan proyek penggemar lain. Ketuk kartu untuk memuat.", load: "Ketuk untuk memuat postingan", loadYt: "Ketuk untuk memuat video", open: "Buka asli", note: "Saat dimuat, konten berasal dari X atau YouTube, yang mungkin memasang cookie mereka." }
+};
+const ytId = u => (u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/) || [])[1];
+const feedSection = lang => {
+  if (!FEED.length) return "";
+  const t = FEEDTXT[lang];
+  const cards = FEED.map(p => {
+    const yt = ytId(p.url), url = p.url.replace("://twitter.com/", "://x.com/");
+    const note = p.note && p.note[lang] ? `<p>${esc(p.note[lang])}</p>` : "";
+    return `<article class="fcard"><div class="fwho"><b>${esc(p.who || "")}</b><span>${yt ? "YouTube" : "X"}</span></div>${note}
+<button type="button" class="fload" data-kind="${yt ? "yt" : "x"}" data-src="${esc(yt || url)}">${esc(yt ? t.loadYt : t.load)}</button>
+<a class="fopen" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(t.open)}</a></article>`;
+  }).join("");
+  return `<style>
+.feed .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:22px;align-items:start}
+.feed .sub{color:var(--mute);margin:10px 0 0;max-width:62ch}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.fwho{display:flex;justify-content:space-between;gap:10px}
+.fwho span{font-size:13px;font-weight:800;color:var(--mute)}
+.fcard p{margin:0}
+.fload{min-height:48px;border-radius:10px;border:2px dashed var(--sea);background:transparent;color:var(--ink);font-weight:800;cursor:pointer}
+.fload:hover{border-style:solid;border-color:var(--sun)}
+.fopen{font-size:14px;color:var(--mute)}
+.fyt{position:relative;aspect-ratio:16/9}.fyt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px}
+.feed small{display:block;margin-top:14px;color:var(--mute)}
+</style>
+<section class="band feed" id="latest"><div class="wrap">
+<h2>${esc(t.h)}</h2><p class="sub">${esc(t.sub)}</p>
+<div class="grid">${cards}</div>
+<small>${esc(t.note)}</small>
+</div></section>
+<script>
+document.querySelector(".feed").addEventListener("click",e=>{
+  const b=e.target.closest(".fload");if(!b)return;
+  if(b.dataset.kind==="yt"){
+    const w=document.createElement("div");w.className="fyt";
+    const f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(b.dataset.src)+"?autoplay=1";
+    f.allow="autoplay; encrypted-media; picture-in-picture";f.allowFullscreen=true;f.title="YouTube";w.appendChild(f);b.replaceWith(w);return;
+  }
+  const q=document.createElement("blockquote");q.className="twitter-tweet";q.dataset.dnt="true";
+  if(matchMedia("(prefers-color-scheme: dark)").matches)q.dataset.theme="dark";
+  const a=document.createElement("a");a.href=b.dataset.src;a.textContent=b.dataset.src;q.appendChild(a);b.replaceWith(q);
+  if(window.twttr&&twttr.widgets)twttr.widgets.load(q.parentNode);
+  else if(!document.getElementById("xw")){const s=document.createElement("script");s.id="xw";s.async=true;s.src="https://platform.twitter.com/widgets.js";document.body.appendChild(s)}
+});
+</script>`;
+};
+
 const SOC = {
   en: { follow: "Follow us", soon: "soon" },
   ms: { follow: "Ikuti kami", soon: "akan datang" },
@@ -331,6 +388,7 @@ for (const lang of LANGS) {
   const html = fillText(home, lang)
     .replace(/\{\{LANG\}\}/g, lang)
     .replace(/\{\{SOCIAL\}\}/g, socialRow(lang))
+    .replace("{{FEED}}", feedSection(lang))
     .replace("{{TITLE}}", esc(d.homeTitle))
     .replace("{{DESC}}", esc(d.homeDesc))
     .replace("{{HEAD}}", headTags(lang, ""))
