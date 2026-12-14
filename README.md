@@ -8,6 +8,7 @@ Arkib peminat One Piece dalam tiga bahasa (EN / BM / ID): peta interaktif, papan
 build.js        <- penjana site. Tukar SITE di baris atas bila dah ada domain sendiri
 src/data.js     <- SEMUA data: teks 3 bahasa, pulau, watak, buah, bounty
 src/app.js      <- logik page utama (peta, carian, bounty, suis spoiler)
+src/daily.js    <- Teka Watak Harian (/ms/daily/), watak baru setiap tengah malam waktu Malaysia
 src/quiz.js     <- Kuiz Buah Iblis (/en/quiz/, /ms/quiz/, /id/quiz/), soalan dijana dari FR
 src/home.html   <- template page utama
 dist/           <- hasil build (jangan edit, auto dijana)
@@ -21,7 +22,7 @@ Perlukan Node.js 18 ke atas.
 npm run build
 ```
 
-Hasilnya ada dalam `dist/`, iaitu 271 page: `/en/`, `/ms/`, `/id/`, page untuk setiap watak dan buah, `sitemap.xml` dan `robots.txt`.
+Hasilnya ada dalam `dist/`, iaitu 277 page: `/en/`, `/ms/`, `/id/`, page untuk setiap watak dan buah, `sitemap.xml` dan `robots.txt`.
 
 ## Setting Cloudflare (Workers, cara baru)
 

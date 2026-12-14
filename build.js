@@ -393,6 +393,71 @@ for (const lang of LANGS) {
   write(`${lang}/quiz/index.html`, page(lang, "quiz/", d.quizTitle, d.quizDesc, body, quizCss));
 }
 
+// ---------- daily character + games hub ----------
+const DY = {
+  en: { title: "Daily One Piece character: guess today's mystery pirate", h: "Daily character", desc: "A new mystery One Piece character every day. Six guesses, a new clue after each miss. Keep your streak going and share your result.",
+    hub: "Play: One Piece mini games", hubH: "Play", hubDesc: "Mini games for One Piece fans. A new daily puzzle every day, plus quick quizzes. All spoiler-safe.",
+    dTag: "New every day", qTag: "10 questions" },
+  ms: { title: "Teka Watak Harian One Piece: siapa watak misteri hari ni?", h: "Teka Watak Harian", desc: "Watak One Piece misteri baru setiap hari. Enam cubaan, klu baru setiap kali salah. Jaga streak kau dan share result.",
+    hub: "Main: mini game One Piece", hubH: "Main", hubDesc: "Mini game untuk peminat One Piece. Teka-teki baru setiap hari, dan kuiz pantas. Semua selamat dari spoiler.",
+    dTag: "Baru setiap hari", qTag: "10 soalan" },
+  id: { title: "Tebak Karakter Harian One Piece: siapa karakter misteri hari ini?", h: "Tebak Karakter Harian", desc: "Karakter One Piece misteri baru setiap hari. Enam tebakan, petunjuk baru setiap kali salah. Jaga streak dan bagikan hasilmu.",
+    hub: "Main: mini game One Piece", hubH: "Main", hubDesc: "Mini game untuk penggemar One Piece. Teka-teki baru setiap hari, plus kuis cepat. Semua aman dari spoiler.",
+    dTag: "Baru setiap hari", qTag: "10 soal" }
+};
+const dailyCss = `<style>
+#daily{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);margin-top:22px}
+.dnote{color:var(--mute);margin:0 0 14px}
+.clues{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+.clues li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.clues li b{min-width:9em;font-size:14px;color:var(--mute)}
+.clues li span{font-weight:800}
+.clues li.hid{opacity:.5;border-style:dashed}
+.dform{display:flex;gap:8px;flex-wrap:wrap}
+.dform input{flex:1 1 220px;min-height:48px;font:inherit;font-size:17px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.dform input:focus{border-color:var(--sun);outline:0}
+.dmsg{min-height:1.4em;margin:8px 0 0;color:var(--red);font-weight:700}
+.dleft{margin:0;color:var(--mute);font-weight:800}
+.guesses{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.guesses li{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.guesses li.win{border-color:#2f9d4a;background:color-mix(in srgb,#2f9d4a 18%,var(--bg))}
+.guesses li div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.guesses span{font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px}
+.guesses span.ok{background:color-mix(in srgb,#2f9d4a 25%,transparent)}
+.guesses span.no{background:color-mix(in srgb,var(--red) 20%,transparent)}
+.dend{margin-top:20px}
+.dend a{color:var(--ink)}
+.dstats{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mute)}
+.dstats b{color:var(--ink)}
+a.qbtn{display:inline-flex;align-items:center;text-decoration:none}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:24px}
+.game{position:relative;display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:18px;background:var(--grad);color:#fff;text-decoration:none;min-height:180px;transition:transform .15s}
+.game:hover{transform:translateY(-3px)}
+.game h2{font-size:28px;margin:0}
+.game p{margin:0;color:#e6eef5}
+.game .tag{align-self:flex-start;background:var(--hot);color:#0b1d2b;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px}
+.game.alt{background:linear-gradient(135deg,#d23a2c,#7a2c6e 60%,#0a3557)}
+</style>`;
+urls.push("daily/", "play/");
+for (const lang of LANGS) {
+  const y = DY[lang], d = D[lang];
+  const body = `<div class="crumb"><a href="/${lang}/play/">${esc(y.hubH)}</a></div>
+<h1>${esc(y.h)}</h1>
+<p class="lead" style="margin:12px 0 0">${esc(y.desc)}</p>
+<section id="daily" aria-live="polite"></section>
+<script src="/assets/data.js"></script>
+<script src="/assets/daily.js"></script>`;
+  write(`${lang}/daily/index.html`, page(lang, "daily/", y.title, y.desc, body, quizCss + dailyCss));
+  const hub = `<div class="crumb"><a href="/${lang}/">${esc(d.back)}</a></div>
+<h1>${esc(y.hubH)}</h1>
+<p class="lead" style="margin:12px 0 0">${esc(y.hubDesc)}</p>
+<div class="games">
+<a class="game" href="/${lang}/daily/"><span class="tag">${esc(y.dTag)}</span><h2>${esc(y.h)}</h2><p>${esc(y.desc)}</p></a>
+<a class="game alt" href="/${lang}/quiz/"><span class="tag">${esc(y.qTag)}</span><h2>${esc(d.quizH)}</h2><p>${esc(d.quizDesc)}</p></a>
+</div>`;
+  write(`${lang}/play/index.html`, page(lang, "play/", y.hub, y.hubDesc, hub, dailyCss));
+}
+
 // ---------- manga guide: every arc and its chapters ----------
 const MG = {
   en: { title: "One Piece manga guide: every arc and chapter range", h: "Manga guide: every arc and chapter",
@@ -506,6 +571,7 @@ fs.mkdirSync(path.join(OUT, "assets"), { recursive: true });
 fs.copyFileSync(path.join(__dirname, "src/data.js"), path.join(OUT, "assets/data.js"));
 fs.copyFileSync(path.join(__dirname, "src/app.js"), path.join(OUT, "assets/app.js"));
 fs.copyFileSync(path.join(__dirname, "src/quiz.js"), path.join(OUT, "assets/quiz.js"));
+fs.copyFileSync(path.join(__dirname, "src/daily.js"), path.join(OUT, "assets/daily.js"));
 
 const today = new Date();
 const lastmod = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;

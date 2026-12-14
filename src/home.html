@@ -81,19 +81,19 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
       <a href="#bounty" data-t="navBounty">Bounties</a>
       <a href="#sagas" data-t="navSagas">Sagas</a>
       <a href="#community" data-t="navCommunity">Community</a>
-      <a href="/{{LANG}}/quiz/" data-t="navQuiz">Quiz</a>
+      <a href="/{{LANG}}/play/" data-t="navPlay">Play</a>
     </nav>
     <nav class="tabbar" aria-label="Menu">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="tabgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b2a86"/><stop offset="1" stop-color="#e8455a"/></linearGradient></defs></svg>
       <a href="#map" data-tab-k="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span data-t="navMap">Map</span></a>
       <a href="#database" data-tab-k="database"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span data-t="navDb">Database</span></a>
-      <a class="mid" href="/{{LANG}}/quiz/" data-tab-k="quiz"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><span data-t="navQuiz">Quiz</span></a>
+      <a class="mid" href="/{{LANG}}/play/" data-tab-k="play"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><span data-t="navPlay">Play</span></a>
       <a href="#bounty" data-tab-k="bounty"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 17h6"/><circle cx="12" cy="12" r="2.5"/></svg><span data-t="navBounty">Bounties</span></a>
       <a href="/{{LANG}}/manga/" data-tab-k="manga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/></svg><span data-t="navManga">Manga</span></a>
     </nav>
     <script>
     {const p=location.pathname,b=document.currentScript.previousElementSibling;
-     const k=/\/quiz\//.test(p)?"quiz":/\/manga\//.test(p)?"manga":/\/(characters|devil-fruits)\//.test(p)?"database":"";
+     const k=/\/(quiz|daily|play)\//.test(p)?"play":/\/manga\//.test(p)?"manga":/\/(characters|devil-fruits)\//.test(p)?"database":"";
      const mark=k=>b.querySelectorAll("a").forEach(a=>{if(a.dataset.tabK===k)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
      if(k)mark(k);
      else if("IntersectionObserver"in window)addEventListener("DOMContentLoaded",()=>{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)mark(e.target.id)}),{rootMargin:"-45% 0px -50% 0px"});["map","database","bounty"].forEach(id=>{const el=document.getElementById(id);if(el)o.observe(el)})});}
