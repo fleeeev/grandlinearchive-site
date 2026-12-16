@@ -9,6 +9,9 @@ build.js        <- penjana site. Tukar SITE di baris atas bila dah ada domain se
 src/data.js     <- SEMUA data: teks 3 bahasa, pulau, watak, buah, bounty
 src/app.js      <- logik page utama (peta, carian, bounty, suis spoiler)
 src/daily.js    <- Teka Watak Harian (/ms/daily/), watak baru setiap tengah malam waktu Malaysia
+src/clash-core.js <- Bounty Clash: stat kad (STATS), arena, twist dan kiraan markah. Dikongsi page dan server
+src/clash.js    <- Bounty Clash (/ms/clash/): pilih 5 kad, kapten, lawan kru harian, ranking
+worker.js       <- server Cloudflare: serve site + API ranking /api/clash/* (Durable Object SQLite, auto dibuat masa deploy)
 src/quiz.js     <- Kuiz Buah Iblis (/en/quiz/, /ms/quiz/, /id/quiz/), soalan dijana dari FR
 src/home.html   <- template page utama
 dist/           <- hasil build (jangan edit, auto dijana)

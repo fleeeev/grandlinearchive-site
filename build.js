@@ -399,17 +399,23 @@ const DY = {
     hub: "Play: One Piece mini games", hubH: "Play", hubDesc: "Mini games for One Piece fans. A new daily puzzle every day, plus quick quizzes. All spoiler-safe.",
     dTag: "New every day", qTag: "10 questions",
     cTitle: "Which Straw Hat are you? One Piece personality quiz", cH: "Which Straw Hat are you?", cTag: "Personality + growth",
-    cDesc: "Answer 10 questions about how you live and work. Find your Straw Hat crewmate, your real strength and three practical tips to grow." },
+    cDesc: "Answer 10 questions about how you live and work. Find your Straw Hat crewmate, your real strength and three practical tips to grow.",
+    bTitle: "Bounty Clash: daily One Piece card battle with a ranking", bH: "Bounty Clash", bTag: "Daily ranking",
+    bDesc: "Pick 5 character cards on a 100 Berry Point budget, choose your captain and beat today's rival crew. A hidden twist every day. Climb the daily and weekly ranking." },
   ms: { title: "Teka Watak Harian One Piece: siapa watak misteri hari ni?", h: "Teka Watak Harian", desc: "Watak One Piece misteri baru setiap hari. Enam cubaan, klu baru setiap kali salah. Jaga streak kau dan share result.",
     hub: "Main: mini game One Piece", hubH: "Main", hubDesc: "Mini game untuk peminat One Piece. Teka-teki baru setiap hari, dan kuiz pantas. Semua selamat dari spoiler.",
     dTag: "Baru setiap hari", qTag: "10 soalan",
     cTitle: "Kau ahli kru Straw Hat yang mana? Kuiz personaliti One Piece", cH: "Kau ahli kru yang mana?", cTag: "Personaliti + perkembangan diri",
-    cDesc: "Jawab 10 soalan pasal cara kau hidup dan bekerja. Kenal ahli kru Straw Hat kau, kekuatan sebenar kau dan tiga tips praktikal untuk berkembang." },
+    cDesc: "Jawab 10 soalan pasal cara kau hidup dan bekerja. Kenal ahli kru Straw Hat kau, kekuatan sebenar kau dan tiga tips praktikal untuk berkembang.",
+    bTitle: "Bounty Clash: lawan kad One Piece harian dengan ranking", bH: "Bounty Clash", bTag: "Ranking harian",
+    bDesc: "Pilih 5 kad watak dengan bajet 100 Berry Point, pilih kapten dan kalahkan kru lawan hari ni. Twist rahsia setiap hari. Panjat ranking harian dan mingguan." },
   id: { title: "Tebak Karakter Harian One Piece: siapa karakter misteri hari ini?", h: "Tebak Karakter Harian", desc: "Karakter One Piece misteri baru setiap hari. Enam tebakan, petunjuk baru setiap kali salah. Jaga streak dan bagikan hasilmu.",
     hub: "Main: mini game One Piece", hubH: "Main", hubDesc: "Mini game untuk penggemar One Piece. Teka-teki baru setiap hari, plus kuis cepat. Semua aman dari spoiler.",
     dTag: "Baru setiap hari", qTag: "10 soal",
     cTitle: "Kamu anggota kru Topi Jerami yang mana? Kuis kepribadian One Piece", cH: "Kamu anggota kru yang mana?", cTag: "Kepribadian + pengembangan diri",
-    cDesc: "Jawab 10 soal tentang caramu hidup dan bekerja. Temukan rekan kru Topi Jerami-mu, kekuatan aslimu, dan tiga tips praktis untuk berkembang." }
+    cDesc: "Jawab 10 soal tentang caramu hidup dan bekerja. Temukan rekan kru Topi Jerami-mu, kekuatan aslimu, dan tiga tips praktis untuk berkembang.",
+    bTitle: "Bounty Clash: duel kartu One Piece harian dengan peringkat", bH: "Bounty Clash", bTag: "Peringkat harian",
+    bDesc: "Pilih 5 kartu karakter dengan anggaran 100 Berry Point, pilih kapten, dan kalahkan kru lawan hari ini. Twist rahasia setiap hari. Naiki peringkat harian dan mingguan." }
 };
 const dailyCss = `<style>
 #daily{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);margin-top:22px}
@@ -451,8 +457,53 @@ a.qbtn{display:inline-flex;align-items:center;text-decoration:none}
 .cres h3{font-size:19px;margin:18px 0 6px}
 .cres p{margin:0}
 .ctips{margin:0;padding-left:22px;display:grid;gap:6px}
+.game.clash{background:linear-gradient(135deg,#b8860b,#d23a2c 55%,#0a3557)}
+#clash{margin-top:22px;display:grid;gap:18px}
+#clash>.dnote{margin:0}
+.carena{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.carena>div,.ctray,.crank,.cres{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.carena small{font-size:13px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.carena span{color:var(--mute);font-size:15px}
+.ctop{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.ctop h3,.cres h3{margin:0;font-size:19px}
+.cbud b{font-size:18px}.cbud.bad b{color:var(--red)}
+.cpicked{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.cpick{position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--bg);border:2px solid var(--line)}
+.cpick.iscap{border-color:var(--sun)}
+.cpick span{font-size:13px;color:var(--mute);font-weight:700}
+.crm{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--mute);cursor:pointer;font-weight:800}
+.ccap{margin-top:6px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:800;font-size:13px;cursor:pointer}
+.iscap .ccap{background:var(--sun);color:#0b1d2b;border-color:var(--sun)}
+.ctray .qbtn:disabled{opacity:.55;cursor:default}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.cbtn{all:unset;cursor:pointer;display:block;border-radius:14px}
+.cbtn:focus-visible{outline:3px solid var(--sun)}
+.cbtn:disabled{cursor:default;opacity:.45}
+.ccard{height:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:var(--card);border:2px solid var(--line);border-top:6px solid var(--gc);display:flex;flex-direction:column;gap:6px;transition:transform .12s}
+.cbtn:not(:disabled):hover .ccard{transform:translateY(-2px)}
+.cbtn.on .ccard{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 12%,var(--card))}
+.chead{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cost{flex:none;font-weight:800;font-size:13px;background:var(--hot);color:#0b1d2b;padding:2px 8px;border-radius:999px}
+.cmeta{font-size:13px;color:var(--mute);font-weight:700}
+.cstats{display:grid;gap:4px}
+.cs{position:relative;display:flex;justify-content:space-between;font-size:13px;padding:2px 8px;border-radius:6px;background:var(--bg);overflow:hidden}
+.cs i{font-style:normal;position:relative}.cs b{position:relative}
+.cs em{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--gc) 30%,transparent)}
+.cs.focus{outline:2px solid var(--sun)}
+.cvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:10px 0}
+.crows,.cboard{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.crows li,.cboard li{display:flex;gap:10px;justify-content:space-between;align-items:baseline;padding:8px 12px;border-radius:10px;background:var(--bg)}
+.crows li span:first-child,.cboard li span{flex:1}
+.crows i{font-style:normal;font-weight:800}
+.cboard{counter-reset:r}
+.cboard li:before{counter-increment:r;content:"#" counter(r);font-weight:800;color:var(--mute);min-width:2.4em}
+.cboard li.me{outline:2px solid var(--sun)}
+.cboard small{color:var(--mute)}
+.ctabs{display:flex;gap:6px}
+.ctabs button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:800;cursor:pointer}
+.ctabs button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
 </style>`;
-urls.push("daily/", "play/", "crew/");
+urls.push("daily/", "play/", "crew/", "clash/");
 for (const lang of LANGS) {
   const y = DY[lang], d = D[lang];
   const body = `<div class="crumb"><a href="/${lang}/play/">${esc(y.hubH)}</a></div>
@@ -466,6 +517,7 @@ for (const lang of LANGS) {
 <h1>${esc(y.hubH)}</h1>
 <p class="lead" style="margin:12px 0 0">${esc(y.hubDesc)}</p>
 <div class="games">
+<a class="game clash" href="/${lang}/clash/"><span class="tag">${esc(y.bTag)}</span><h2>${esc(y.bH)}</h2><p>${esc(y.bDesc)}</p></a>
 <a class="game" href="/${lang}/daily/"><span class="tag">${esc(y.dTag)}</span><h2>${esc(y.h)}</h2><p>${esc(y.desc)}</p></a>
 <a class="game crew" href="/${lang}/crew/"><span class="tag">${esc(y.cTag)}</span><h2>${esc(y.cH)}</h2><p>${esc(y.cDesc)}</p></a>
 <a class="game alt" href="/${lang}/quiz/"><span class="tag">${esc(y.qTag)}</span><h2>${esc(d.quizH)}</h2><p>${esc(d.quizDesc)}</p></a>
@@ -476,6 +528,13 @@ for (const lang of LANGS) {
 <section id="crew" aria-live="polite"></section>
 <script src="/assets/crew.js"></script>`;
   write(`${lang}/crew/index.html`, page(lang, "crew/", y.cTitle, y.cDesc, crewBody, quizCss + dailyCss));
+  const clashBody = `<div class="crumb"><a href="/${lang}/play/">${esc(y.hubH)}</a></div>
+<h1>${esc(y.bH)}</h1>
+<section id="clash" aria-live="polite"></section>
+<script src="/assets/data.js"></script>
+<script src="/assets/clash-core.js"></script>
+<script src="/assets/clash.js"></script>`;
+  write(`${lang}/clash/index.html`, page(lang, "clash/", y.bTitle, y.bDesc, clashBody, quizCss + dailyCss));
   write(`${lang}/play/index.html`, page(lang, "play/", y.hub, y.hubDesc, hub, dailyCss));
 }
 
@@ -594,6 +653,8 @@ fs.copyFileSync(path.join(__dirname, "src/app.js"), path.join(OUT, "assets/app.j
 fs.copyFileSync(path.join(__dirname, "src/quiz.js"), path.join(OUT, "assets/quiz.js"));
 fs.copyFileSync(path.join(__dirname, "src/daily.js"), path.join(OUT, "assets/daily.js"));
 fs.copyFileSync(path.join(__dirname, "src/crew.js"), path.join(OUT, "assets/crew.js"));
+fs.copyFileSync(path.join(__dirname, "src/clash-core.js"), path.join(OUT, "assets/clash-core.js"));
+fs.copyFileSync(path.join(__dirname, "src/clash.js"), path.join(OUT, "assets/clash.js"));
 
 const today = new Date();
 const lastmod = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
