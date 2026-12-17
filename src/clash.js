@@ -65,7 +65,9 @@ const nameOf=c=>vis(c)?c.n:L.spoilName;
 const spent=()=>state.picks.reduce((s,k)=>s+C.BY[k].cost,0);
 const save=()=>store.set(key,JSON.stringify(state));
 const statBar=(c,s)=>`<span class="cs${today.arena.f===s?" focus":""}"><i>${esc(L.stats[s])}</i><b>${c[s]}</b><em style="width:${c[s]*10}%"></em></span>`;
-const card=(c,extra="")=>`<div class="ccard" style="--gc:${GCOL[c.g]}">
+// Card colours: the site-wide pirate colour is near-black, which vanishes on dark cards, so pirates get a lighter violet here
+const CCOL={...GCOL,pir:"#a78bfa"};
+const card=(c,extra="")=>`<div class="ccard" style="--gc:${CCOL[c.g]}">
 <div class="chead"><b>${esc(nameOf(c))}</b><span class="cost">${c.cost} BP</span></div>
 <div class="cmeta">${esc(TL.groups[c.g])}${c.fruit?` · <span title="${esc(L.fruit)}">🍇</span>`:""}</div>
 <div class="cstats">${statBar(c,"p")}${statBar(c,"h")}${statBar(c,"a")}</div>${extra}</div>`;
